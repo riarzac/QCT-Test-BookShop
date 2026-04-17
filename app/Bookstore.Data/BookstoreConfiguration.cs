@@ -1,8 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Configuration;
+using Microsoft.Extensions.Configuration;
 
-namespace BobsBookstoreClassic.Data
+namespace Bookstore.Data
 {
     public sealed class BookstoreConfiguration
     {
@@ -13,22 +13,26 @@ namespace BobsBookstoreClassic.Data
         private readonly Dictionary<string, string> _appSettings = new Dictionary<string, string>();
         private readonly Dictionary<string, string> _connectionStrings = new Dictionary<string, string>();
 
-        private BookstoreConfiguration()
-        {
-            foreach (string key in ConfigurationManager.AppSettings)
-            {
-                _appSettings[key] = ConfigurationManager.AppSettings[key];
+        private BookstoreConfiguration() { }
 
-                if (Environment.GetEnvironmentVariable(key) != null)
+        public static void Initialize(Microsoft.Extensions.Configuration.IConfiguration configuration)
+        {
+            foreach (var kvp in configuration.AsEnumerable())
+            {
+                if (kvp.Value != null)
                 {
-                    _appSettings[key] = Environment.GetEnvironmentVariable(key);
+                    Instance._appSettings[kvp.Key] = kvp.Value;
+
+                    if (Environment.GetEnvironmentVariable(kvp.Key) != null)
+                    {
+                        Instance._appSettings[kvp.Key] = Environment.GetEnvironmentVariable(kvp.Key);
+                    }
                 }
             }
 
-            foreach (ConnectionStringSettings connectionStringSettings in ConfigurationManager.ConnectionStrings)
+            foreach (var cs in configuration.GetSection("ConnectionStrings").GetChildren())
             {
-                _connectionStrings[connectionStringSettings.Name] = connectionStringSettings.ConnectionString;
-
+                Instance._connectionStrings[cs.Key] = cs.Value;
             }
         }
 
@@ -58,6 +62,5 @@ namespace BobsBookstoreClassic.Data
         {
             return Instance._connectionStrings[key];
         }
-
     }
 }

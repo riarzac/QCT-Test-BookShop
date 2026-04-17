@@ -8,9 +8,24 @@ using Bookstore.Domain.Orders;
 using Bookstore.Domain.ReferenceData;
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
+using System.Data.Entity.SqlServer;
 
 namespace Bookstore.Data
 {
+    /// <summary>
+    /// Code-based EF6 configuration for .NET Core / .NET 8.0.
+    /// On .NET Core the XML entityFramework section in app.config is not read,
+    /// so the SQL Server provider must be registered here.
+    /// </summary>
+    public class BookstoreDbConfiguration : DbConfiguration
+    {
+        public BookstoreDbConfiguration()
+        {
+            SetProviderServices("System.Data.SqlClient", SqlProviderServices.Instance);
+        }
+    }
+
+    [DbConfigurationType(typeof(BookstoreDbConfiguration))]
     public class ApplicationDbContext : DbContext
     {
         public ApplicationDbContext(string connectionString) : base(connectionString) { }
